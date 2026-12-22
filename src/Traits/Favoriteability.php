@@ -5,12 +5,9 @@ namespace Stepanenko3\LaravelFavorite\Traits;
 use Stepanenko3\LaravelFavorite\Models\Favorite;
 
 /**
- * This file is part of Laravel Favorite,
+ * This file is part of Laravel Favorite,.
  *
  * @license MIT
- * @package Stepanenko3/laravel-favorite
- *
- * Copyright (c) 2020 Artem Stepanenko
  */
 trait Favoriteability
 {
@@ -26,20 +23,21 @@ trait Favoriteability
 
     /**
      * Return a collection with the User favorited Model.
-     * The Model needs to have the Favoriteable trait
-     * 
-     * @param  $class *** Accepts for example: Post::class or 'App\Post' ****
+     * The Model needs to have the Favoriteable trait.
+     *
+     * @param $class *** Accepts for example: Post::class or 'App\Post' ****
+     *
      * @return Collection
      */
     public function favorite($class)
     {
         return $this->favorites()
-            ->where('favoriteable_type', $class)
+            ->where('favoriteable_type', (new $class())->getMorphClass())
             ->with('favoriteable')
             ->get()
             ->mapWithKeys(function ($item) {
                 if (isset($item['favoriteable'])) {
-                    return [$item['favoriteable']->id => $item['favoriteable']];
+                    return [$item['favoriteable']->getKey() => $item['favoriteable']];
                 }
 
                 return [];
@@ -48,68 +46,65 @@ trait Favoriteability
 
     /**
      * Add the object to the User favorites.
-     * The Model needs to have the Favoriteable trai
-     * 
-     * @param Object $object
+     * The Model needs to have the Favoriteable trai.
+     *
+     * @param object $object
      */
     public function addFavorite($object)
     {
-        $object->addFavorite($this->id);
+        return $object->addFavorite($this->getKey());
     }
 
     /**
      * Remove the Object from the user favorites.
-     * The Model needs to have the Favoriteable trai
-     * 
-     * @param Object $object
+     * The Model needs to have the Favoriteable trai.
+     *
+     * @param object $object
      */
     public function removeFavorite($object)
     {
-        $object->removeFavorite($this->id);
+        return $object->removeFavorite($this->getKey());
     }
 
     /**
      * Toggle the favorite status from this Object from the user favorites.
-     * The Model needs to have the Favoriteable trai
-     * 
-     * @param Object $object
+     * The Model needs to have the Favoriteable trai.
+     *
+     * @param object $object
      */
     public function toggleFavorite($object)
     {
-        $object->toggleFavorite($this->id);
+        return $object->toggleFavorite($this->getKey());
     }
 
     /**
      * Check if the user has favorited this Object
-     * The Model needs to have the Favoriteable trai
-     * 
-     * @param Object $object
-     * @return boolean
+     * The Model needs to have the Favoriteable trai.
+     *
+     * @param object $object
+     *
+     * @return bool
      */
     public function isFavorited($object)
     {
-        return $object->isFavorited($this->id);
+        return $object->isFavorited($this->getKey());
     }
 
     /**
      * Check if the user has favorited this Object
-     * The Model needs to have the Favoriteable trai
-     * 
-     * @param Object $object
-     * @return boolean
+     * The Model needs to have the Favoriteable trai.
+     *
+     * @param object $object
+     *
+     * @return bool
      */
     public function hasFavorited($object)
     {
-        return $object->isFavorited($this->id);
+        return $object->isFavorited($this->getKey());
     }
 
-    public function convertSessionToUserFavorites($sessionId)
+    public function convertSessionToUserFavorites($sessionId): void
     {
-        // sessions need to be active
-        if (config('favorites.sessions')) {
-            Favorite::whereNull('user_id')
-                ->where('session_id', $sessionId)
-                ->update(['user_id' => $this->id]);
-        }
+        app(\Stepanenko3\LaravelFavorite\Favorite::class)->convertSessionToUserFavorites($sessionId, $this->getKey());
     }
 }

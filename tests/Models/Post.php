@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-   use Favoriteable;
+    use Favoriteable;
 
-   protected $table = 'posts';
-   protected $guarded = [];
+    protected $table = 'posts';
+    protected $guarded = [];
 }

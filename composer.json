@@ -1,7 +1,6 @@
 {
     "name": "stepanenko3/laravel-favorite",
     "type": "library",
-    "version": "1.0.2",
     "description": "Allows Laravel Eloquent models to implement a 'favorite' or 'remember' or 'follow' feature.",
     "keywords": [
         "Stepanenko3",
@@ -24,14 +23,15 @@
         }
     ],
     "require": {
-        "illuminate/support": ">=5.4",
-        "illuminate/database": ">=5.4",
-        "php" : ">=5.6.4"
+        "php": "^8.2",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
-        "phpunit/phpunit" : "~5.7",
-        "orchestra/testbench": "~3.4",
-        "orchestra/database": "~3.4"
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.0|^12.0|^13.0",
+        "tightenco/duster": "^3.0"
     },
     "autoload": {
         "psr-4": {
@@ -44,9 +44,7 @@
         }
     },
     "scripts": {
-        "test": "vendor/bin/phpunit",
-        "check-style": "phpcs -p --standard=PSR2 --runtime-set ignore_errors_on_exit 1 --runtime-set ignore_warnings_on_exit 1 src tests",
-        "fix-style": "phpcbf -p --standard=PSR2 --runtime-set ignore_errors_on_exit 1 --runtime-set ignore_warnings_on_exit 1 src tests"
+        "test": "phpunit"
     },
     "extra": {
         "laravel": {

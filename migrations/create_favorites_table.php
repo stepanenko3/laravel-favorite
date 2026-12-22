@@ -1,35 +1,26 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-class CreateFavoritesTable extends Migration
-{
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
+return new class () extends Migration {
+    public function up(): void
     {
-        Schema::create('favorites', function (Blueprint $table) {
-            $table->integer('user_id')->unsigned()->index();
-            $table->integer('session_id')->unsigned()->index();
+        Schema::create('favorites', function (Blueprint $table): void {
+            $table->id();
+            // A guest's favorites have no user, only the session (config favorite.sessions).
+            $table->unsignedBigInteger('user_id')->nullable()->index();
+            $table->string('session_id')->nullable()->index();
             $table->morphs('favoriteable');
-
-            $table->primary(['user_id', 'favoriteable_id', 'favoriteable_type']);
             $table->timestamps();
+
+            $table->unique(['user_id', 'favoriteable_type', 'favoriteable_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('favorites');
     }
-}
+};

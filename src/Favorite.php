@@ -2,39 +2,35 @@
 
 namespace Stepanenko3\LaravelFavorite;
 
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Session;
 use Stepanenko3\LaravelFavorite\Models\Favorite as FavoriteModel;
 
-/**
- * This file is part of Laravel Favorite,
- *
- * @license MIT
- * @package Stepanenko3/laravel-favorite
- *
- * Copyright (c) 2020 Artem Stepanenko
- */
 class Favorite
 {
-     protected $config;
+    /**
+     * Give the favorites a guest made in this session to the user (after login).
+     */
+    public function convertSessionToUserFavorites(string $sessionId, int | string $userId): void
+    {
+        if (!config('favorite.sessions')) {
+            return;
+        }
 
-     public function __construct()
-     {
-          $this->config = config('favorites');
-     }
+        $favorites = FavoriteModel::query()
+            ->where('session_id', $sessionId)
+            ->whereNull('user_id')
+            ->get();
 
-     /**
-      * Convert session favorites to user favorites
-      * @param $sessionId
-      * @param $user_id
-      */
-     public function convertSessionToUserFavorites($sessionId, $user_id)
-     {
-          // sessions need to be active
-          if ($this->config['sessions']) {
-               FavoriteModel::where('session_id', $sessionId)
-                    ->whereNull('user_id')
-                    ->update(['user_id' => $user_id]);
-          }
-     }
+        foreach ($favorites as $favorite) {
+            $alreadyFavorited = FavoriteModel::query()
+                ->where('user_id', $userId)
+                ->where('favoriteable_type', $favorite->favoriteable_type)
+                ->where('favoriteable_id', $favorite->favoriteable_id)
+                ->exists();
+
+            // The user already had it: keep one row (user_id + model is unique).
+            $alreadyFavorited
+                ? $favorite->delete()
+                : $favorite->update(['user_id' => $userId]);
+        }
+    }
 }

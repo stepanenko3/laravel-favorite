@@ -2,15 +2,15 @@
 
 namespace Stepanenko3\LaravelFavorite\Test;
 
+use PHPUnit\Framework\Attributes\Test;
 use Stepanenko3\LaravelFavorite\Test\Models\Article;
 use Stepanenko3\LaravelFavorite\Test\Models\Post;
 use Stepanenko3\LaravelFavorite\Test\Models\User;
-use Stepanenko3\LaravelFavorite\Models\Favorite;
 
 class FavoriteModelTest extends TestCase
 {
-    /** @test */
-    public function models_can_add_to_favorites_with_auth_user()
+    #[Test]
+    public function models_can_add_to_favorites_with_auth_user(): void
     {
         $article = Article::first();
         $user = User::first();
@@ -21,14 +21,14 @@ class FavoriteModelTest extends TestCase
         $this->assertDatabaseHas('favorites', [
             'user_id' => $user->id,
             'favoriteable_id' => $article->id,
-            'favoriteable_type' => get_class($article)
+            'favoriteable_type' => $article::class,
         ]);
 
         $this->assertTrue($article->isFavorited());
     }
 
-    /** @test */
-    public function models_can_remove_from_favorites_with_auth_user()
+    #[Test]
+    public function models_can_remove_from_favorites_with_auth_user(): void
     {
         $article = Article::first();
         $user = User::first();
@@ -39,14 +39,14 @@ class FavoriteModelTest extends TestCase
         $this->assertDatabaseMissing('favorites', [
             'user_id' => $user->id,
             'favoriteable_id' => $article->id,
-            'favoriteable_type' => get_class($article)
+            'favoriteable_type' => $article::class,
         ]);
 
         $this->assertFalse($article->isFavorited());
     }
 
-    /** @test */
-    public function models_can_toggle_their_favorite_status_with_auth_user()
+    #[Test]
+    public function models_can_toggle_their_favorite_status_with_auth_user(): void
     {
         $article = Article::first();
         $user = User::first();
@@ -61,8 +61,8 @@ class FavoriteModelTest extends TestCase
         $this->assertFalse($article->isFavorited());
     }
 
-    /** @test */
-    public function models_can_add_to_favorites_without_the_auth_user()
+    #[Test]
+    public function models_can_add_to_favorites_without_the_auth_user(): void
     {
         $post = Post::first();
         $post->addFavorite(2);
@@ -70,14 +70,14 @@ class FavoriteModelTest extends TestCase
         $this->assertDatabaseHas('favorites', [
             'user_id' => 2,
             'favoriteable_id' => $post->id,
-            'favoriteable_type' => get_class($post)
+            'favoriteable_type' => $post::class,
         ]);
 
         $this->assertTrue($post->isFavorited(2));
     }
 
-    /** @test */
-    public function models_can_remove_from_favorites_without_the_auth_user()
+    #[Test]
+    public function models_can_remove_from_favorites_without_the_auth_user(): void
     {
         $post = Post::first();
         $post->removeFavorite(2);
@@ -85,14 +85,14 @@ class FavoriteModelTest extends TestCase
         $this->assertDatabaseMissing('favorites', [
             'user_id' => 2,
             'favoriteable_id' => $post->id,
-            'favoriteable_type' => get_class($post)
+            'favoriteable_type' => $post::class,
         ]);
 
         $this->assertFalse($post->isFavorited(2));
     }
 
-    /** @test */
-    public function models_can_toggle_their_favorite_status_without_the_auth_user()
+    #[Test]
+    public function models_can_toggle_their_favorite_status_without_the_auth_user(): void
     {
         $post = Post::first();
         $post->toggleFavorite(2);
@@ -104,8 +104,8 @@ class FavoriteModelTest extends TestCase
         $this->assertFalse($post->isFavorited(2));
     }
 
-    /** @test */
-    public function user_model_can_add_to_favorites_other_models()
+    #[Test]
+    public function user_model_can_add_to_favorites_other_models(): void
     {
         $user = User::first();
         $article = Article::first();
@@ -115,14 +115,14 @@ class FavoriteModelTest extends TestCase
         $this->assertDatabaseHas('favorites', [
             'user_id' => $user->id,
             'favoriteable_id' => $article->id,
-            'favoriteable_type' => get_class($article)
+            'favoriteable_type' => $article::class,
         ]);
 
         $this->assertTrue($user->hasFavorited($article));
     }
 
-    /** @test */
-    public function user_model_can_remove_from_favorites_another_models()
+    #[Test]
+    public function user_model_can_remove_from_favorites_another_models(): void
     {
         $user = User::first();
         $article = Article::first();
@@ -132,14 +132,14 @@ class FavoriteModelTest extends TestCase
         $this->assertDatabaseMissing('favorites', [
             'user_id' => $user->id,
             'favoriteable_id' => $article->id,
-            'favoriteable_type' => get_class($article)
+            'favoriteable_type' => $article::class,
         ]);
 
         $this->assertFalse($user->isFavorited($article));
     }
 
-    /** @test */
-    public function user_model_can_toggle_his_favorite_models()
+    #[Test]
+    public function user_model_can_toggle_his_favorite_models(): void
     {
         $user = User::first();
         $article = Article::first();
@@ -153,8 +153,8 @@ class FavoriteModelTest extends TestCase
         $this->assertFalse($user->isFavorited($article));
     }
 
-    /** @test */
-    public function a_user_can_return_his_favorited_models()
+    #[Test]
+    public function a_user_can_return_his_favorited_models(): void
     {
         $user = User::first();
 
@@ -186,8 +186,8 @@ class FavoriteModelTest extends TestCase
         $this->assertEquals(0, $user->favorite(Post::class)->count());
     }
 
-    /** @test */
-    public function a_model_knows_how_many_users_have_favorited_him()
+    #[Test]
+    public function a_model_knows_how_many_users_have_favorited_him(): void
     {
         $article = Article::first();
 
@@ -204,8 +204,8 @@ class FavoriteModelTest extends TestCase
         $this->assertEquals(0, $article->favoritesCount());
     }
 
-    /** @test */
-    public function a_model_knows_which_users_have_favorited_him()
+    #[Test]
+    public function a_model_knows_which_users_have_favorited_him(): void
     {
         $article = Article::first();
 
@@ -222,8 +222,8 @@ class FavoriteModelTest extends TestCase
         $this->assertEquals(0, $article->favoritedBy()->count());
     }
 
-    /** @test */
-    public function a_user_not_return_favorites_deleteds()
+    #[Test]
+    public function a_user_not_return_favorites_deleteds(): void
     {
         $user = User::first();
 
@@ -238,8 +238,8 @@ class FavoriteModelTest extends TestCase
         $this->assertEquals(1, $user->favorite(Article::class)->count());
     }
 
-    /** @test */
-    public function a_model_delete_favorites_on_deleted_observer()
+    #[Test]
+    public function a_model_delete_favorites_on_deleted_observer(): void
     {
         $user = User::find(1);
         $user2 = User::find(2);
@@ -250,36 +250,40 @@ class FavoriteModelTest extends TestCase
         $user2->addFavorite($article);
 
         $this->assertDatabaseHas(
-            'favorites', [
+            'favorites',
+            [
                 'user_id' => $user->id,
                 'favoriteable_id' => $article->id,
-                'favoriteable_type' => get_class($article)
+                'favoriteable_type' => $article::class,
             ]
         );
 
         $this->assertDatabaseHas(
-            'favorites', [
+            'favorites',
+            [
                 'user_id' => $user2->id,
                 'favoriteable_id' => $article->id,
-                'favoriteable_type' => get_class($article)
+                'favoriteable_type' => $article::class,
             ]
         );
 
         $article->delete();
 
         $this->assertDatabaseMissing(
-            'favorites', [
+            'favorites',
+            [
                 'user_id' => $user->id,
                 'favoriteable_id' => $article->id,
-                'favoriteable_type' => get_class($article)
+                'favoriteable_type' => $article::class,
             ]
         );
 
         $this->assertDatabaseMissing(
-            'favorites', [
+            'favorites',
+            [
                 'user_id' => $user2->id,
                 'favoriteable_id' => $article->id,
-                'favoriteable_type' => get_class($article)
+                'favoriteable_type' => $article::class,
             ]
         );
     }
