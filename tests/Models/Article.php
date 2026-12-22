@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
 {
-   use Favoriteable;
-   
-   protected $table = 'articles';
-   protected $guarded = [];
+    use Favoriteable;
+
+    protected $table = 'articles';
+    protected $guarded = [];
 }

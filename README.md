@@ -20,30 +20,27 @@
 - [Credits](#credits)
 - [License](#license)
 
+## Requirements
+
+- PHP 8.2+
+- Laravel 12 or 13
+
 ## Installation
 
 1) Install the package via Composer
 
 ```bash
-$ composer require Stepanenko3/laravel-favorite
+$ composer require stepanenko3/laravel-favorite
 ```
 
-2) In Laravel >=5.5 this package will automatically get registered. For older versions, update your `config/app.php` by adding an entry for the service provider.
-
-```php
-'providers' => [
-    // ...
-    Stepanenko3\LaravelFavorite\FavoriteServiceProvider::class,
-];
-```
-
-3) Publish the database from the command line:
+2) Publish the migration (and, to let guests favorite models, the config):
 
 ```shell
-php artisan vendor:publish --provider="Stepanenko3\LaravelFavorite\FavoriteServiceProvider"
+php artisan vendor:publish --tag=favorite-migrations
+php artisan vendor:publish --tag=favorite-config
 ```
 
-4) Migrate the database from the command line:
+3) Migrate the database from the command line:
 
 ```shell
 php artisan migrate
@@ -142,6 +139,21 @@ $post = Post::find(1);
 $post->favoritedBy(); // returns a collection with the Users that marked the post as favorite.
 ```
 
+### Guests
+
+With `'sessions' => true` in `config/favorite.php`, guests can favorite models too: their favorites are
+kept by session id. After login, give them to the user (Laravel regenerates the session id on login, so take
+it before):
+
+``` php
+$guestSession = session()->getId();
+Auth::attempt($credentials);
+Auth::user()->convertSessionToUserFavorites($guestSession);
+```
+
+A user's favorites do not depend on the session. Without a user and with sessions off, `addFavorite()`
+returns `false` and saves nothing.
+
 ### Check if the user already favorited an object
 
 You can check if the Auth user have already favorited an object, you just need to call the `isFavorited()` method in the object
@@ -149,11 +161,16 @@ You can check if the Auth user have already favorited an object, you just need t
 ``` php
 $post = Post::find(1);
 $post->isFavorited(); // returns a boolean with true or false.
+
+// With eager loading there is no query per post:
+Post::with('favorites')->get()->each->isFavorited();
 ```
 
 ## Testing
 
-The package have integrated testing, so everytime you make a pull request your code will be tested.
+``` bash
+composer test
+```
 
 ## Change log
 
@@ -166,7 +183,7 @@ We accept contributions via Pull Requests on [Github](https://github.com/Stepane
 
 ### Pull Requests
 
-- **[PSR-2 Coding Standard](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-2-coding-style-guide.md)** - Check the code style with ``$ composer check-style`` and fix it with ``$ composer fix-style``.
+- **[PSR-2 Coding Standard](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-2-coding-style-guide.md)** - Check the code style with ``vendor/bin/duster lint`` and fix it with ``vendor/bin/duster fix``.
 
 - **Add tests!** - Your patch won't be accepted if it doesn't have tests.
 
